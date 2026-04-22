@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SIM_PRO_DICKY</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- Turf (luas GIS) -->
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+
+  <style>
+    body { margin:0; font-family: Arial; }
+
+    /* HEADER */
+    #header{
+      position:absolute;
+      z-index:999;
+      width:100%;
+      background:#0b1f14;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      padding:10px;
+      font-weight:bold;
+    }
+
+    /* LOGO */
+    #logo{
+      width:35px;
+      height:35px;
+      border-radius:50%;
+      background:#1f6f3f;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:bold;
+      color:white;
+    }
+
+    #map{ height:100vh; }
+
+    /* PANEL */
+    #panel{
+      position:absolute;
+      right:10px;
+      top:80px;
+      width:240px;
+      background:white;
+      padding:10px;
+      z-index:999;
+      border-radius:10px;
+      box-shadow:0 0 10px rgba(0,0,0,0.3);
+      font-size:13px;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div id="logo">DC</div>
+  SIM_PRO_DICKY | WEBGIS PERKEBUNAN SAWIT
+</div>
+
+<!-- PANEL -->
+<div id="panel">
+<b>📊 INFO BLOK</b><hr>
+Klik blok di peta
+</div>
+
+<div id="map"></div>
+
+<script>
+
+// =========================
+// MAP BASE
+// =========================
+var map = L.map('map').setView([0.6500, 101.9024], 16);
+
+// =========================
+// LAYER (SEPERTI GOOGLE MAPS)
+// =========================
+var satellite = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  { attribution:'Satellite' }
+);
+
+var osm = L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { attribution:'OSM' }
+);
+
+// default
+satellite.addTo(map);
+
+// layer control
+var baseMaps = {
+  "🌍 Satellite": satellite,
+  "🗺️ OpenStreetMap": osm
+};
+
+L.control.layers(baseMaps).addTo(map);
+
+// =========================
+// PANEL UPDATE
+// =========================
+function updatePanel(name, luas){
+  document.getElementById("panel").innerHTML =
+  "<b>📊 INFO BLOK</b><hr>" +
+  "🌴 " + name + "<br>" +
+  "📏 Luas: " + luas + " Ha";
+}
+
+// =========================
+// HITUNG LUAS GIS
+// =========================
+function getArea(layer){
+  return (turf.area(layer.toGeoJSON()) / 10000).toFixed(2);
+}
+
+// =========================
+// ADD BLOK SAWIT
+// =========================
+function addBlock(name, coords, color){
+
+  let poly = L.polygon(coords, {
+    color:"#fff",
+    weight:1,
+    fillColor:color,
+    fillOpacity:0.65
+  }).addTo(map);
+
+  poly.on("click", function(){
+
+    this.bringToFront();
+
+    let luas = getArea(this);
+
+    this.bindPopup(
+      "<b>🌴 " + name + "</b><br>📏 Luas: " + luas + " Ha"
+    ).openPopup();
+
+    updatePanel(name, luas);
+
+  });
+
+}
+
+// =========================
+// 15 BLOK ESTATE SAWIT
+// =========================
+
+// BARIS 1 (BESAR)
+addBlock("B1", [[0.6510,101.9000],[0.6512,101.9012],[0.6500,101.9010],[0.6501,101.8998]], "#0b6623");
+addBlock("B2", [[0.6510,101.9012],[0.6512,101.9024],[0.6500,101.9022],[0.6501,101.9010]], "#145a32");
+addBlock("B3", [[0.6510,101.9024],[0.6512,101.9036],[0.6500,101.9034],[0.6501,101.9022]], "#2e7d32");
+addBlock("B4", [[0.6510,101.9036],[0.6512,101.9048],[0.6500,101.9046],[0.6501,101.9034]], "#1b5e20");
+addBlock("B5", [[0.6510,101.9048],[0.6512,101.9060],[0.6500,101.9058],[0.6501,101.9046]], "#ff8c00");
+
+// BARIS 2 (SEDANG)
+addBlock("B6", [[0.6500,101.9000],[0.6502,101.9012],[0.6490,101.9010],[0.6491,101.8998]], "#c62828");
+addBlock("B7", [[0.6500,101.9012],[0.6502,101.9024],[0.6490,101.9022],[0.6491,101.9010]], "#6a1b9a");
+addBlock("B8", [[0.6500,101.9024],[0.6502,101.9036],[0.6490,101.9034],[0.6491,101.9022]], "#1565c0");
+addBlock("B9", [[0.6500,101.9036],[0.6502,101.9048],[0.6490,101.9046],[0.6491,101.9034]], "#00838f");
+addBlock("B10",[[0.6500,101.9048],[0.6502,101.9060],[0.6490,101.9058],[0.6491,101.9046]], "#5d4037");
+
+// BARIS 3 (KECIL)
+addBlock("B11",[[0.6490,101.9000],[0.6492,101.9010],[0.6482,101.9008],[0.6483,101.8998]], "#ad1457");
+addBlock("B12",[[0.6490,101.9010],[0.6492,101.9020],[0.6482,101.9018],[0.6483,101.9008]], "#f9a825");
+addBlock("B13",[[0.6490,101.9020],[0.6492,101.9030],[0.6482,101.9028],[0.6483,101.9018]], "#00695c");
+addBlock("B14",[[0.6490,101.9030],[0.6492,101.9040],[0.6482,101.9038],[0.6483,101.9028]], "#2e7d32");
+addBlock("B15",[[0.6490,101.9040],[0.6492,101.9050],[0.6482,101.9048],[0.6483,101.9038]], "#1b5e20");
+
+</script>
+
+</body>
+</html>
